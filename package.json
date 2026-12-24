@@ -1,0 +1,16 @@
+{
+  "description": "Legitimate social media planning tool for Moroccan sellers and agencies. No fake engagement, ever.",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "smm-platform",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "version": "0.3.0",
+  "dependencies": {
+    "pg": "^8.16.0"
+  }
+}

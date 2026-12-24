@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMM Platform — Social Media Planner</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">📅 <span data-i18n="appName">SMM Planner</span></div>
+  <div class="top-actions">
+    <select id="langSelect" aria-label="Language">
+      <option value="en">EN</option>
+      <option value="fr">FR</option>
+      <option value="ar">عربي</option>
+    </select>
+    <span id="userChip" class="chip hidden"></span>
+    <button id="logoutBtn" class="btn ghost hidden" data-i18n="logout">Logout</button>
+  </div>
+</header>
+
+<!-- AUTH -->
+<main id="authView" class="wrap narrow hidden">
+  <h1 data-i18n="welcome">Plan your social media, simply.</h1>
+  <p class="muted" data-i18n="welcomeSub">Brands, content calendar and posts for Moroccan sellers and agencies. Real planning — no fake followers, ever.</p>
+  <div class="card">
+    <div class="tabs">
+      <button id="tabLogin" class="tab active" data-i18n="login">Login</button>
+      <button id="tabSignup" class="tab" data-i18n="signup">Sign up</button>
+    </div>
+    <form id="authForm">
+      <label id="nameRow" class="hidden"><span data-i18n="name">Name</span><input id="authName" autocomplete="name"></label>
+      <label><span data-i18n="email">Email</span><input id="authEmail" type="email" required autocomplete="email"></label>
+      <label><span data-i18n="password">Password</span><input id="authPassword" type="password" required autocomplete="current-password"></label>
+      <p id="authError" class="error"></p>
+      <button class="btn primary big" type="submit" id="authSubmit" data-i18n="login">Login</button>
+    </form>
+    <p class="muted small">Demo (staging test only): demo@smm.local / demo1234 · Admin demo: admin@sm.local / admin1234</p>
+  </div>
+  <section id="pricingAuth"></section>
+</main>
+
+<!-- APP -->
+<main id="appView" class="wrap hidden">
+  <nav class="mainnav">
+    <button data-view="dashboard" class="navbtn active" data-i18n="dashboard">Dashboard</button>
+    <button data-view="calendar" class="navbtn" data-i18n="calendar">Calendar</button>
+    <button data-view="posts" class="navbtn" data-i18n="posts">Posts</button>
+    <button data-view="brands" class="navbtn" data-i18n="brands">Brands</button>
+    <button data-view="templates" class="navbtn" data-i18n="templates">Templates</button>
+    <button data-view="week" class="navbtn" data-i18n="weekPlanner">Week planner</button>
+    <button data-view="analytics" class="navbtn" data-i18n="analyticsNav">Analytics</button>
+    <button data-view="pricing" class="navbtn" data-i18n="pricing">Pricing</button>
+    <button data-view="admin" class="navbtn hidden" id="adminNavBtn" data-i18n="admin">Admin</button>
+  </nav>
+
+  <section id="view-dashboard" class="view">
+    <h2 data-i18n="dashboard">Dashboard</h2>
+    <div id="reminderBox"></div>
+    <div class="statgrid" id="statGrid"></div>
+    <div id="dashLists"></div>
+    <div class="card warn">
+      <strong data-i18n="honestTitle">Honest status</strong>
+      <ul class="plain">
+        <li>🚫 <span data-i18n="autoPublish">Auto-publish: NOT connected</span></li>
+        <li>⏰ <span data-i18n="reminders">Publish reminders: in-app only (no email/WhatsApp/push)</span></li>
+        <li>📊 <span data-i18n="analytics">Analytics: manual entry (official APIs NOT connected)</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="view-calendar" class="view hidden">
+    <div class="row between">
+      <h2 data-i18n="calendar">Calendar</h2>
+      <div class="row">
+        <button id="calPrev" class="btn ghost">‹</button>
+        <strong id="calTitle"></strong>
+        <button id="calNext" class="btn ghost">›</button>
+      </div>
+    </div>
+    <div id="calGrid" class="calgrid"></div>
+    <h3 data-i18n="agenda">Agenda</h3>
+    <div id="calAgenda"></div>
+  </section>
+
+  <section id="view-posts" class="view hidden">
+    <div class="row between">
+      <h2 data-i18n="posts">Posts</h2>
+      <button id="newPostBtn" class="btn primary" data-i18n="newPost">+ New post</button>
+    </div>
+    <form id="postForm" class="card hidden">
+      <input type="hidden" id="postId">
+      <label><span data-i18n="brand">Brand</span><select id="postBrand"></select></label>
+      <label><span data-i18n="title">Title</span><input id="postTitle" required></label>
+      <label><span data-i18n="caption">Caption</span><textarea id="postCaption" rows="3"></textarea></label>
+      <div class="row wrap-row">
+        <select id="postTemplate" aria-label="Caption template"></select>
+        <button class="btn ghost" type="button" id="insertTemplateBtn" data-i18n="insertTemplate">Insert template</button>
+        <button class="btn ghost" type="button" id="copyCaptionBtn" data-i18n="copyCaption">Copy caption</button>
+      </div>
+      <div class="grid2">
+        <label><span data-i18n="platform">Platform</span>
+          <select id="postPlatform">
+            <option>instagram</option><option>facebook</option><option>tiktok</option>
+            <option>youtube</option><option>whatsapp</option><option>x</option><option>linkedin</option>
+          </select></label>
+        <label><span data-i18n="status">Status</span>
+          <select id="postStatus">
+            <option value="idea">💡 idea</option><option value="draft">✏️ draft</option>
+            <option value="ready">✅ ready</option><option value="published">🚀 published</option>
+          </select></label>
+      </div>
+      <label><span data-i18n="scheduledAt">Scheduled date &amp; time</span><input id="postWhen" type="datetime-local"></label>
+      <label><span data-i18n="mediaUrl">Media link (optional)</span><input id="postMedia" placeholder="https://…"></label>
+      <label><span data-i18n="publishedUrl">Published link (optional)</span><input id="postPublishedUrl" placeholder="https://…"></label>
+      <p class="muted small" data-i18n="manualPublish">You publish manually — auto-publish is not connected.</p>
+      <p id="postError" class="error"></p>
+      <div class="row">
+        <button class="btn primary big" type="submit" data-i18n="save">Save</button>
+        <button class="btn ghost big" type="button" id="postCancel" data-i18n="cancel">Cancel</button>
+      </div>
+    </form>
+    <form id="duplicateForm" class="card hidden">
+      <h3 data-i18n="duplicatePost">Duplicate post</h3>
+      <input type="hidden" id="duplicateId">
+      <p id="duplicateTitle" class="muted"></p>
+      <div class="grid2">
+        <label><span data-i18n="scheduledAt">Scheduled date &amp; time</span><input id="duplicateWhen" type="datetime-local"></label>
+        <label><span data-i18n="platform">Platform</span>
+          <select id="duplicatePlatform"><option>instagram</option><option>facebook</option><option>tiktok</option><option>youtube</option><option>whatsapp</option><option>x</option><option>linkedin</option></select></label>
+      </div>
+      <p id="duplicateError" class="error"></p>
+      <div class="row"><button class="btn primary big" type="submit" data-i18n="duplicate">Duplicate</button>
+      <button class="btn ghost big" type="button" id="duplicateCancel" data-i18n="cancel">Cancel</button></div>
+    </form>
+    <div id="postList"></div>
+  </section>
+
+  <section id="view-brands" class="view hidden">
+    <div class="row between">
+      <h2 data-i18n="brands">Brands</h2>
+      <button id="newBrandBtn" class="btn primary" data-i18n="newBrand">+ New brand</button>
+    </div>
+    <form id="brandForm" class="card hidden">
+      <input type="hidden" id="brandId">
+      <label><span data-i18n="brandName">Brand name</span><input id="brandName" required></label>
+      <div class="grid2">
+        <label><span data-i18n="colour">Colour</span><input id="brandColour" type="color" value="#7c4dff"></label>
+        <label><span data-i18n="handle">Main handle</span><input id="brandHandle" placeholder="@mybrand"></label>
+      </div>
+      <fieldset>
+        <legend data-i18n="platforms">Platforms</legend>
+        <div id="brandPlatforms" class="chips"></div>
+      </fieldset>
+      <p id="brandError" class="error"></p>
+      <div class="row">
+        <button class="btn primary big" type="submit" data-i18n="save">Save</button>
+        <button class="btn ghost big" type="button" id="brandCancel" data-i18n="cancel">Cancel</button>
+      </div>
+    </form>
+    <div id="brandList" class="brandgrid"></div>
+  </section>
+
+  <section id="view-templates" class="view hidden">
+    <div class="row between"><h2 data-i18n="templates">Caption templates</h2>
+    <button id="newTemplateBtn" class="btn primary" data-i18n="newTemplate">+ My template</button></div>
+    <div class="grid2">
+      <label><span data-i18n="niche">Niche</span><select id="tplNicheFilter">
+        <option value="">All</option><option value="cod">COD</option><option value="fashion">Fashion</option>
+        <option value="travel">Travel</option><option value="food">Food</option><option value="general">General</option></select></label>
+      <label><span data-i18n="language">Language</span><select id="tplLangFilter">
+        <option value="">All</option><option value="darija">Darija</option><option value="fr">Français</option><option value="en">English</option></select></label>
+    </div>
+    <form id="templateForm" class="card hidden">
+      <input type="hidden" id="templateId">
+      <label><span data-i18n="title">Title</span><input id="templateTitle" required></label>
+      <div class="grid2">
+        <label><span data-i18n="niche">Niche</span><select id="templateNiche">
+          <option value="cod">COD</option><option value="fashion">Fashion</option><option value="travel">Travel</option>
+          <option value="food">Food</option><option value="general">General</option></select></label>
+        <label><span data-i18n="language">Language</span><select id="templateLanguage">
+          <option value="darija">Darija</option><option value="fr">Français</option><option value="en">English</option></select></label>
+      </div>
+      <label><span data-i18n="caption">Caption</span><textarea id="templateText" rows="3" required></textarea></label>
+      <label><span data-i18n="hashtags">Hashtags</span><input id="templateHashtags" placeholder="#maroc #promo"></label>
+      <p id="templateError" class="error"></p>
+      <div class="row"><button class="btn primary big" type="submit" data-i18n="save">Save</button>
+      <button class="btn ghost big" type="button" id="templateCancel" data-i18n="cancel">Cancel</button></div>
+    </form>
+    <div id="templateList"></div>
+  </section>
+
+  <section id="view-week" class="view hidden">
+    <div class="row between"><h2 data-i18n="weekPlanner">Week planner</h2>
+    <button id="copyWeekBtn" class="btn ghost" data-i18n="copyWeek">Copy week → next week</button></div>
+    <p id="weekTitle" class="muted"></p>
+    <div id="weekDays"></div>
+    <form id="weekForm" class="card">
+      <h3 data-i18n="bulkWeek">Add posts for the week</h3>
+      <div class="grid2">
+        <label><span data-i18n="brand">Brand</span><select id="weekBrand"></select></label>
+        <label><span data-i18n="platform">Platform</span><select id="weekPlatform">
+          <option>instagram</option><option>facebook</option><option>tiktok</option><option>youtube</option>
+          <option>whatsapp</option><option>x</option><option>linkedin</option></select></label>
+      </div>
+      <label><span data-i18n="time">Time</span><input id="weekTime" type="time" value="19:00"></label>
+      <div id="weekInputs"></div>
+      <p id="weekError" class="error"></p>
+      <p id="weekOk" class="ok"></p>
+      <button class="btn primary big" type="submit" data-i18n="addWeekPosts">Add week posts</button>
+    </form>
+  </section>
+
+  <section id="view-analytics" class="view hidden">
+    <h2 data-i18n="analyticsNav">Analytics</h2>
+    <p class="muted" data-i18n="analyticsNote">Manual entry only — official Meta/TikTok/YouTube APIs are NOT connected. Type the numbers you see in each app.</p>
+    <div class="grid2">
+      <label><span data-i18n="brand">Brand</span><select id="analyticsBrand"></select></label>
+      <label><span data-i18n="platform">Platform</span><select id="analyticsPlatform">
+        <option value="">All</option><option>instagram</option><option>facebook</option><option>tiktok</option>
+        <option>youtube</option><option>whatsapp</option><option>x</option><option>linkedin</option></select></label>
+    </div>
+    <div id="analyticsSummary"></div>
+    <div id="analyticsChart"></div>
+    <form id="metricForm" class="card">
+      <h3 data-i18n="addMetric">Add numbers (snapshot)</h3>
+      <input type="hidden" id="metricId">
+      <div class="grid2">
+        <label><span data-i18n="date">Date</span><input id="metricDate" type="date" required></label>
+        <label><span data-i18n="platform">Platform</span><select id="metricPlatform">
+          <option>instagram</option><option>facebook</option><option>tiktok</option><option>youtube</option>
+          <option>whatsapp</option><option>x</option><option>linkedin</option></select></label>
+      </div>
+      <div class="grid2">
+        <label><span data-i18n="followers">Followers</span><input id="metricFollowers" type="number" min="0" required></label>
+        <label><span data-i18n="reach">Reach</span><input id="metricReach" type="number" min="0" value="0"></label>
+        <label><span data-i18n="engagement">Engagement</span><input id="metricEngagement" type="number" min="0" value="0"></label>
+        <label><span data-i18n="clicks">Clicks</span><input id="metricClicks" type="number" min="0" value="0"></label>
+        <label><span data-i18n="orders">Orders</span><input id="metricOrders" type="number" min="0" value="0"></label>
+      </div>
+      <p id="metricError" class="error"></p>
+      <div class="row"><button class="btn primary big" type="submit" data-i18n="save">Save</button>
+      <button class="btn ghost big hidden" type="button" id="metricCancel" data-i18n="cancel">Cancel</button></div>
+    </form>
+    <div id="metricList"></div>
+    <h3 data-i18n="bestPosts">Best posts (manual results)</h3>
+    <form id="postStatsForm" class="card">
+      <label><span data-i18n="publishedPost">Published post</span><select id="statsPost"></select></label>
+      <div class="grid2">
+        <label><span>Views</span><input id="statsViews" type="number" min="0" value="0"></label>
+        <label><span>Likes</span><input id="statsLikes" type="number" min="0" value="0"></label>
+        <label><span>Comments</span><input id="statsComments" type="number" min="0" value="0"></label>
+        <label><span>Shares</span><input id="statsShares" type="number" min="0" value="0"></label>
+      </div>
+      <p id="statsError" class="error"></p>
+      <button class="btn primary big" type="submit" data-i18n="save">Save</button>
+    </form>
+    <div id="bestPostList"></div>
+    <div class="card">
+      <h3 data-i18n="weeklyReport">Weekly report (WhatsApp-ready)</h3>
+      <div class="row wrap-row">
+        <select id="reportLang"><option value="darija">Darija</option><option value="fr">Français</option><option value="en">English</option></select>
+        <button class="btn ghost" id="reportBtn" data-i18n="generateReport">Generate</button>
+        <button class="btn primary" id="reportCopyBtn" data-i18n="copyReport">Copy report</button>
+      </div>
+      <textarea id="reportText" rows="7" readonly></textarea>
+    </div>
+  </section>
+
+  <section id="view-pricing" class="view hidden">
+    <h2 data-i18n="pricing">Pricing</h2>
+    <div id="planCurrent"></div>
+    <div id="pricingApp"></div>
+    <div id="planOrders"></div>
+  </section>
+
+  <section id="view-admin" class="view hidden">
+    <h2 data-i18n="admin">Admin</h2>
+    <p class="muted small" data-i18n="adminNote">Demo staging admin — remove before launch. Email not connected (reset links are shared manually).</p>
+    <div id="adminStats"></div>
+    <h3 data-i18n="upgradeOrders">Upgrade orders</h3>
+    <div id="adminOrders"></div>
+    <h3 data-i18n="users">Users</h3>
+    <div id="adminUsers"></div>
+    <div class="card">
+      <h3>Backup</h3>
+      <p class="muted small" data-i18n="backupWarn">Backup contains password hashes — keep it secret.</p>
+      <div class="row wrap-row">
+        <button class="btn ghost" id="backupExportBtn">Export JSON</button>
+        <label class="btn ghost" style="text-align:center">Import JSON<input id="backupImportFile" type="file" accept="application/json" class="hidden"></label>
+      </div>
+      <p id="backupMsg" class="ok"></p>
+    </div>
+  </section>
+</main>
+
+<main id="approveView" class="wrap narrow hidden">
+  <h1 data-i18n="clientApproval">Client approval</h1>
+  <p class="muted" data-i18n="approvalSub">Review the planned posts. Approve, or ask for a change with a comment. No login needed.</p>
+  <div id="approveContent"></div>
+</main>
+
+<main id="resetView" class="wrap narrow hidden">
+  <h1 data-i18n="resetPassword">Reset password</h1>
+  <form id="resetForm" class="card">
+    <label><span data-i18n="newPassword">New password</span><input id="resetPassword" type="password" required minlength="6"></label>
+    <p id="resetError" class="error"></p><p id="resetOk" class="ok"></p>
+    <button class="btn primary big" type="submit" data-i18n="save">Save</button>
+  </form>
+</main>
+
+<footer class="muted small center">SMM Platform — Phase 3. No fake followers/likes/views, ever.</footer>
+<script src="/app.js"></script>
+</body>
+</html>
